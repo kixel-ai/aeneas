@@ -1295,7 +1295,7 @@ type extract_file_info = {
 let extract_file (config : gen_config) (ctx : gen_ctx) (fi : extract_file_info)
     : unit =
   (* Open the file and create the formatter *)
-  let out = open_out fi.filename in
+  let out = open_out_bin fi.filename in
   let fmt = Format.formatter_of_out_channel out in
   FormatCompat.use_byte_width fmt;
 
@@ -1817,9 +1817,9 @@ let extract_translated_crate (filename : string) (dest_dir : string)
     | Some (primitives_src, primitives_destname) -> (
         try
           (* TODO: stop copying the primitives file *)
-          let src = open_in (exe_dir ^ primitives_src) in
+          let src = open_in_bin (exe_dir ^ primitives_src) in
           let tgt_filename = Filename.concat dest_dir primitives_destname in
-          let tgt = open_out tgt_filename in
+          let tgt = open_out_bin tgt_filename in
           (* Very annoying: I couldn't find a "cp" function in the OCaml libraries... *)
           try
             while true do
@@ -2162,7 +2162,7 @@ let extract_translated_crate (filename : string) (dest_dir : string)
        *)
       if !Config.split_files && !Config.generate_lib_entry_point then (
         let filename = Filename.concat dest_dir (crate_name ^ ".lean") in
-        let out = open_out filename in
+        let out = open_out_bin filename in
         if !Config.use_lean_modules then (
           Printf.fprintf out "module\n";
           Printf.fprintf out "public import %s.Funs\n" crate_name)
@@ -2177,7 +2177,7 @@ let extract_translated_crate (filename : string) (dest_dir : string)
       if !Config.lean_gen_lakefile then (
         (* Open the file *)
         let filename = Filename.concat dest_dir "lakefile.lean" in
-        let out = open_out filename in
+        let out = open_out_bin filename in
 
         (* Generate the content *)
         Printf.fprintf out "import Lake\nopen Lake DSL\n\n";
