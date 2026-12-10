@@ -1,0 +1,66 @@
+# Builds this revision's Aeneas, with the Charon its `charon-pin` names from
+# kixel-ai/charon, for native Windows x86_64, and publishes them as the
+# release asset `aeneas-windows-x86_64.tar.gz` beside upstream's
+# `aeneas-<target>.tar.gz`, for kixel-ai/rind's `admin/prove` to run on
+# Windows hosts. A tag `rind-<upstream tag>` on a branch that carries rind's
+# Windows patches over that upstream tag runs it; `aeneas -version` then
+# prints the upstream tag, as upstream's release of it does.
+name: rind-windows
+
+on:
+  push:
+    tags: ['rind-*']
+
+permissions: {}
+
+jobs:
+  build:
+    runs-on: windows-2025
+    permissions:
+      contents: write
+    defaults:
+      run:
+        shell: bash
+    env:
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check out the pinned Charon in place of the symlink to it
+        run: |
+          rm -f src/charon
+          git init -q src/charon
+          git -C src/charon fetch -q --depth 1 https://github.com/kixel-ai/charon.git "$(sed -n '$p' charon-pin)"
+          git -C src/charon checkout -q FETCH_HEAD
+          git -C src/charon submodule update -q --init --depth 1
+      - name: Build Charon
+        working-directory: src/charon/charon
+        run: cargo build --release --locked
+      - uses: ocaml/setup-ocaml@ff66428f72b64472e749b22e0ad4dded4b2ddca6 # v3.9.1
+        with:
+          ocaml-compiler: 5.5.2
+      - name: Build Aeneas
+        run: |
+          opam install -y --deps-only ./src/charon/charon.opam ./src/charon/name_matcher_parser.opam ./src/aeneas.opam
+          cd src && AENEAS_VERSION=${TAG#rind-} opam exec -- dune build --profile release main.exe
+      - name: Package
+        # setup-ocaml puts Cygwin first on PATH, so this bash is Cygwin's.
+        run: |
+          mkdir dist
+          cp src/_build/default/main.exe dist/aeneas.exe
+          cp src/charon/charon/target/release/charon.exe src/charon/charon/target/release/charon-driver.exe dist/
+          cp src/charon/charon/rust-toolchain dist/
+          # Zarith's GMP, the one library beyond Windows' own the binaries link.
+          cp "$(cygpath -u "$OPAMROOT")/.cygwin/root/usr/x86_64-w64-mingw32/sys-root/mingw/bin/libgmp-10.dll" dist/
+          # Each binary with no PATH but Windows', so a library missing here fails here.
+          system=$(cygpath -u "$SYSTEMROOT")/System32
+          version=$(cd dist && PATH=$system ./aeneas.exe -version)
+          [[ $version == "aeneas ${TAG#rind-}" ]]
+          PATH=$system dist/charon.exe version
+          tar -czf aeneas-windows-x86_64.tar.gz -C dist .
+          sha256sum aeneas-windows-x86_64.tar.gz
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$TAG" aeneas-windows-x86_64.tar.gz --repo "$GITHUB_REPOSITORY" --verify-tag --title "$TAG" --notes "Native Windows x86_64 build of ${TAG#rind-}'s Aeneas and Charon, with kixel-ai/rind's Windows patches."
