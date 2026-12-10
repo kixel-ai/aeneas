@@ -322,7 +322,7 @@ let record_trait_impl_if_enabled (ctx : ExtractBase.extraction_ctx)
 (* ------------------------------------------------------------------------ *)
 
 let write (path : string) (env : envelope) : unit =
-  let out = open_out path in
+  let out = open_out_bin path in
   Fun.protect
     ~finally:(fun () -> close_out out)
     (fun () ->

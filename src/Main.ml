@@ -61,6 +61,9 @@ let add_marked_ids (ids : string) =
   marked_ids := ids @ !marked_ids
 
 let () =
+  (* Print "\n", not "\r\n" on Windows, so the output is the same on every host *)
+  set_binary_mode_out stdout true;
+
   (* Measure start time *)
   let start_time = Unix.gettimeofday () in
 
