@@ -1,2 +1,2 @@
-# This is the commit from https://github.com/AeneasVerif/charon that should be used with this version of aeneas.
-454586e9b770231e66d2062993e632dfc06463e2
+# This is the commit from https://github.com/kixel-ai/charon, rind's Windows patches over upstream's 454586e9b770231e66d2062993e632dfc06463e2, that this branch builds with.
+6c2cc8d570c73974b13a59800f66c830903c0a2e
