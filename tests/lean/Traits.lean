@@ -439,7 +439,7 @@ def order1
   ok ()
 
 /-- Trait declaration: [traits::ChildTrait1]
-    Source: 'tests/src/traits.rs', lines 224:0-224:38
+    Source: 'tests/src/traits.rs', lines 224:0-224:91
     Visibility: public -/
 structure ChildTrait1 (Self : Type _) where
   ParentTrait1Inst : ParentTrait1 Self

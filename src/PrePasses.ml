@@ -944,6 +944,7 @@ let strip_unnecessary_target_suffixes (crate : crate) : crate =
     - [Pointee], [Thin]: pointer metadata plumbing
     - [Send], [Sync]: thread-safety markers
     - [Unpin]: pin-projection marker
+    - [UnwindSafe], [RefUnwindSafe]: markers for crossing catch_unwind
     - [Tuple]: identifies tuples for use in the [Fn] family of traits
     - [TrivialClone]: internal marker trait used for some optimizations
     - [Allocator]: unstable API for custom allocators, present on Box/Vec/etc
@@ -968,6 +969,8 @@ let filter_marker_traits (crate : crate) : crate =
         "core::marker::Send";
         "core::marker::Sync";
         "core::marker::Unpin";
+        "core::panic::unwind_safe::UnwindSafe";
+        "core::panic::unwind_safe::RefUnwindSafe";
         "core::marker::Tuple";
         "core::clone::TrivialClone";
         "core::alloc::Allocator";

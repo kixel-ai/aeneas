@@ -221,7 +221,7 @@ pub fn test_child_trait2<T: ChildTrait>(x: &T) -> T::W {
 pub fn order1<T: ParentTrait0<W = U::W>, U: ParentTrait0>() {}
 
 /* */
-pub trait ChildTrait1: ParentTrait1 {}
+pub trait ChildTrait1: ParentTrait1 + std::panic::UnwindSafe + std::panic::RefUnwindSafe {}
 
 impl ParentTrait1 for usize {}
 impl ChildTrait1 for usize {}
